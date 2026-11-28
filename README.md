@@ -27,11 +27,11 @@ Email/SMS/WhatsApp notifications are preference fields only; an external sending
 Copy the templates and fill them locally. The root `.env` and Firebase Admin JSON are ignored by Git.
 
 ```powershell
-Set-Location 'C:\Users\ishu0\OneDrive\Desktop\clinic'
+Set-Location '<path-to-repo>'
 Copy-Item .env.example .env
-Copy-Item clinic-management-frontend/.env.example clinic-management-frontend/.env
+Copy-Item frontend/.env.example frontend/.env
 notepad .env
-notepad clinic-management-frontend/.env
+notepad frontend/.env
 ```
 
 ### Neon PostgreSQL
@@ -41,7 +41,7 @@ In Neon Console, open **Connect** and select the database, branch, and role. Set
 ### Firebase Authentication and Admin SDK
 
 1. Enable Email/Password and Google under Firebase Console → Authentication → Sign-in method. Add the deployed frontend domain to Authorized domains.
-2. Set `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID` in `clinic-management-frontend/.env` from Firebase Project settings → Your apps. `VITE_API_URL` is the API base URL ending in `/api/v1`.
+2. Set `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID` in `frontend/.env` from Firebase Project settings → Your apps. `VITE_API_URL` is the API base URL ending in `/api/v1`.
 3. Create a Firebase Admin service-account JSON and keep it out of the repository. Set `FIREBASE_ENABLED=true`, `FIREBASE_PROJECT_ID`, and `GOOGLE_APPLICATION_CREDENTIALS` in the backend environment. The credentials variable must point to a file path; do not paste JSON into an environment variable.
 4. Medical report storage additionally needs a Firebase Storage bucket. Set `FIREBASE_STORAGE_BUCKET` to the bucket name without the `gs://` prefix and grant the Admin service account permission to create/read/delete objects in that bucket. Keep the bucket private; the API authorizes access and returns temporary links.
 
@@ -58,7 +58,7 @@ Create or use the doctor's Firebase account first. For the first clinic owner, c
 | `FIREBASE_STORAGE_BUCKET` | Backend environment / root `.env` | Private report storage bucket. |
 | `BOOTSTRAP_CLINIC_ENABLED`, `BOOTSTRAP_OWNER_EMAIL`, `BOOTSTRAP_CLINIC_NAME` | Backend environment / root `.env` | One-time clinic owner bootstrap. Disable after it runs. |
 | `CORS_ALLOWED_ORIGINS`, `OPENAPI_ENABLED`, `SERVER_PORT` | Backend environment / root `.env` | API deployment and local settings. |
-| `VITE_API_URL`, `VITE_FIREBASE_*` | `clinic-management-frontend/.env` or frontend build environment | Browser Firebase config and API URL. Never put backend secrets here. |
+| `VITE_API_URL`, `VITE_FIREBASE_*` | `frontend/.env` or frontend build environment | Browser Firebase config and API URL. Never put backend secrets here. |
 
 ## Run locally in PowerShell
 
@@ -67,14 +67,14 @@ Use two terminals. Configure Neon and Firebase first. Java 21 and Maven must be 
 **Terminal 1 — API:**
 
 ```powershell
-Set-Location 'C:\Users\ishu0\OneDrive\Desktop\clinic\clinic-management-backend'
+Set-Location '<path-to-repo>\backend'
 mvn spring-boot:run
 ```
 
 **Terminal 2 — frontend:**
 
 ```powershell
-Set-Location 'C:\Users\ishu0\OneDrive\Desktop\clinic\clinic-management-frontend'
+Set-Location '<path-to-repo>\frontend'
 npm install
 npm run dev
 ```
@@ -83,14 +83,14 @@ The app runs at `http://localhost:5173`; the API health endpoint is `http://loca
 
 ## Deploy on Render
 
-Deploy the backend as a **Docker** service using `clinic-management-backend` as its root directory and its included `Dockerfile`. Add the backend variables from the table above in Render. Add the Admin JSON through Render **Secret Files** at `/etc/secrets/firebase-admin.json`, then set `GOOGLE_APPLICATION_CREDENTIALS=/etc/secrets/firebase-admin.json`. Set `CORS_ALLOWED_ORIGINS` to the exact frontend origin. The backend applies Flyway migrations on startup; V2 adds doctor schedule exceptions.
+Deploy the backend as a **Docker** service using `backend` as its root directory and its included `Dockerfile`. Add the backend variables from the table above in Render. Add the Admin JSON through Render **Secret Files** at `/etc/secrets/firebase-admin.json`, then set `GOOGLE_APPLICATION_CREDENTIALS=/etc/secrets/firebase-admin.json`. Set `CORS_ALLOWED_ORIGINS` to the exact frontend origin. The backend applies Flyway migrations on startup; V2 adds doctor schedule exceptions.
 
-Deploy the frontend as a **Static Site** with root directory `clinic-management-frontend`, build command `npm ci && npm run build`, and publish directory `dist`. Set `VITE_API_URL` to `https://YOUR-BACKEND.onrender.com/api/v1` and set all four `VITE_FIREBASE_*` values in the frontend build environment. Add a rewrite from `/*` to `/index.html` with status `200` for React Router deep links. After changing build environment variables, trigger a new frontend deploy.
+Deploy the frontend as a **Static Site** with root directory `frontend`, build command `npm ci && npm run build`, and publish directory `dist`. Set `VITE_API_URL` to `https://YOUR-BACKEND.onrender.com/api/v1` and set all four `VITE_FIREBASE_*` values in the frontend build environment. Add a rewrite from `/*` to `/index.html` with status `200` for React Router deep links. After changing build environment variables, trigger a new frontend deploy.
 
 Do not commit `.env`, Firebase Admin JSON, Render secret files, or Neon credentials. If any credential was accidentally committed or shared, rotate it in the provider console.
 
 ## Checks
 
-From `clinic-management-frontend`, `npm test` runs the frontend unit tests and `npm run build` creates the production static bundle. The backend targets Java 21; its Dockerfile builds the application using Maven and currently skips backend tests during image creation.
+From `frontend`, `npm test` runs the frontend unit tests and `npm run build` creates the production static bundle. The backend targets Java 21; its Dockerfile builds the application using Maven and currently skips backend tests during image creation.
 
 Before using real patient data, have the deployment, authorization rules, backups/restore, and clinic policies reviewed for your operating requirements.

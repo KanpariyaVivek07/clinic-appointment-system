@@ -13,7 +13,7 @@ export default function ProtectedRoute({ allowedRoles }) {
 }
 
 function SetupNotice() {
-  return <main className="grid min-h-screen place-items-center p-6"><section className="panel max-w-lg p-8"><p className="eyebrow">Setup needed</p><h1 className="mt-2 text-2xl font-semibold">Connect your Firebase project</h1><p className="mt-3 text-sm leading-6 text-slate-600">Copy the web app values into <code>clinic-management-frontend/.env</code>, enable Email/Password and Google sign-in in Firebase Authentication, then restart Vite.</p></section></main>;
+  return <main className="grid min-h-screen place-items-center p-6"><section className="panel max-w-lg p-8"><p className="eyebrow">Setup needed</p><h1 className="mt-2 text-2xl font-semibold">Connect your Firebase project</h1><p className="mt-3 text-sm leading-6 text-slate-600">Copy the web app values into <code>frontend/.env</code>, enable Email/Password and Google sign-in in Firebase Authentication, then restart Vite.</p></section></main>;
 }
 
 function AccountNotice({ message, onSignOut }) {

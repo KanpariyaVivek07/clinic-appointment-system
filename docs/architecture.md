@@ -20,7 +20,7 @@ flowchart LR
 
 All primary keys are UUIDs. Clinic-owned records carry `clinic_id`; composite foreign keys keep patient, doctor, appointment, and billing records inside the same clinic. `users` is the shared identity, `patient_profiles` is global, and `clinic_patients` links that patient to each clinic without duplicating their identity. Membership roles are stored by the server and never accepted from registration input. Amounts use `numeric(12,2)`, timestamps use `timestamptz`, and medical documents store private object keys rather than public URLs.
 
-The complete PostgreSQL definition is `clinic-management-backend/src/main/resources/db/migration/V1__clinic_schema.sql`.
+The complete PostgreSQL definition is `backend/src/main/resources/db/migration/V1__clinic_schema.sql`.
 
 ```mermaid
 erDiagram
@@ -68,7 +68,7 @@ Schema modules: identity and clinics (`users`, `clinics`, `clinic_members`, `pat
 ## Project layout
 
 ```text
-clinic-management-frontend/
+frontend/
   src/
     app/              App and route composition
     auth/             Firebase auth context and protected routes
@@ -78,7 +78,7 @@ clinic-management-frontend/
     services/         Axios API client
     styles/           Tailwind entry point
     utils/            Role routing helpers
-clinic-management-backend/
+backend/
   src/main/java/com/clinic/
     auth/             Registration and current-user API
     clinic/           Clinic and membership persistence
